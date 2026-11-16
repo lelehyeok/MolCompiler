@@ -1,0 +1,237 @@
+/* IMPORTACIÓN DE FUENTES */
+/* Nunito: fuente redondeada y amigable para la interfaz */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+/* JetBrains Mono: fuente profesional para el código */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* PALETA DE COLORES "LABORATORIO RETRO PASTEL" */
+:root {
+    --crema: #fdfaf6;          /* Fondo general de la app */
+    --verde-petroleo: #427a71; /* Botones principales (Ejecutar) */
+    --menta: #dbece5;          /* Fondos suaves (Consola, cabeceras) */
+    --rosa-viejo: #e8b9c4;     /* Botones secundarios (Limpiar) */
+    --vino: #73394d;           /* Títulos y acentos fuertes */
+    --blanco: #ffffff;         /* Fondo de paneles y editor */
+    --texto-oscuro: #374151;   /* Texto general */
+    --borde: #e5e7eb;          /* Bordes suaves */
+}
+
+/* RESET BÁSICO */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Nunito', sans-serif; /* Tipografía redondita por defecto */
+}
+
+body {
+    background-color: var(--crema);
+    color: var(--texto-oscuro);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 15px;
+    gap: 15px;
+}
+
+/* ENCABEZADO */
+.header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 20px;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px; /* Bordes más redondeados tipo mockup */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.logo {
+    height: 50px;
+    width: auto;
+}
+
+.title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--vino); /* Título en color vino */
+}
+
+/* ÁREA DE TRABAJO */
+.workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 15px;
+    height: calc(100% - 90px);
+}
+
+/* PANELES SUPERIORES (Editor y Tabla) */
+.top-panels {
+    display: flex;
+    flex: 2; 
+    gap: 15px;
+    min-height: 0; 
+}
+
+/* EDITOR DE CÓDIGO */
+.editor-container {
+    flex: 7; 
+    display: flex;
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.line-numbers {
+    width: 45px;
+    background-color: var(--crema);
+    border-right: 1px solid var(--borde);
+    padding-top: 15px;
+    text-align: center;
+    color: #9ca3af;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    user-select: none;
+}
+
+#code-editor {
+    flex: 1;
+    border: none;
+    resize: none;
+    padding: 15px;
+    font-family: 'JetBrains Mono', monospace; /* Tipografía de código */
+    font-size: 14px;
+    outline: none;
+    line-height: 1.6;
+    color: var(--texto-oscuro);
+}
+
+/* TABLA LÉXICA */
+.table-container {
+    flex: 3; 
+    background-color: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    overflow-y: auto;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+#lexical-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#lexical-table th {
+    background-color: var(--vino); /* Cabeceras en vino */
+    color: var(--blanco);
+    padding: 12px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+#lexical-table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--borde);
+    text-align: center;
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace; /* Para que los tokens se vean tabulados */
+}
+
+/* BARRA DE HERRAMIENTAS */
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--blanco); 
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--borde);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.toolbar-left, .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.toolbar-label {
+    font-weight: 700;
+    color: var(--vino);
+}
+
+/* BOTONES */
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px; /* Botones más redondos */
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+/* Botón principal (Verde petróleo) */
+.btn-play {
+    background-color: var(--verde-petroleo);
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 24px;
+}
+
+.btn-play:hover {
+    background-color: #35635c;
+    transform: translateY(-1px);
+}
+
+/* Botón secundario (Rosa viejo) para Limpiar */
+#btn-clear {
+    background-color: var(--rosa-viejo);
+    color: var(--vino);
+}
+
+#btn-clear:hover {
+    background-color: #dcaab5;
+}
+
+/* Botones neutros (Ast, Derivación) */
+.btn-neutral {
+    background-color: var(--menta);
+    color: var(--verde-petroleo);
+}
+
+.btn-neutral:hover {
+    background-color: #c9e2d8;
+}
+
+/* CONSOLA DE SALIDA */
+.bottom-panel {
+    flex: 1; 
+    display: flex;
+}
+
+#console-output {
+    flex: 1;
+    border: 1px solid var(--menta);
+    border-radius: 12px;
+    resize: none;
+    padding: 15px;
+    background-color: var(--menta); /* Fondo menta pastel para diferenciarlo del editor */
+    color: var(--vino);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    outline: none;
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MolCompiler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Encabezado -->
+        <header class="header">
+            <!-- Asegúrate de tener logoMol.png en la misma carpeta o ajusta la ruta -->
+            <img src="logoMol.png" alt="MolCompiler Logo" class="logo">
+            <h1 class="title">MolCompiler</h1>
+        </header>
+
+        <!-- Área de Trabajo Principal -->
+        <main class="workspace">
+            <!-- Parte Superior: Editor y Tabla -->
+            <div class="top-panels">
+                
+                <!-- Panel del Editor de Código -->
+                <div class="editor-container">
+                    <div class="line-numbers">
+                        <span>1</span>
+                    </div>
+                    <textarea id="code-editor" spellcheck="false" placeholder="Escribe tu código aquí..."></textarea>
+                </div>
+
+                <!-- Panel de la Tabla Léxica -->
+                <div class="table-container">
+                    <table id="lexical-table">
+                        <thead>
+                            <tr>
+                                <th>TIPO</th>
+                                <th>LEXEMA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lexical-body">
+                            <!-- Las filas se agregarán aquí con JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Barra de Herramientas -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <button id="btn-run" class="btn btn-play" title="Ejecutar Análisis">
+                        ▶
+                    </button>
+                    <span class="toolbar-label">Output</span>
+                </div>
+                <div class="toolbar-right">
+                    <button id="btn-clear" class="btn">Limpiar</button>
+                    <button id="btn-ast" class="btn btn-neutral">Árbol sintáctico</button>
+                    <button id="btn-deriv" class="btn btn-neutral">Derivación</button>
+                </div>
+            </div>
+
+            <!-- Parte Inferior: Consola de Salida -->
+            <div class="bottom-panel">
+                <textarea id="console-output" readonly placeholder="Salida del compilador (errores, resultados)..."></textarea>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
