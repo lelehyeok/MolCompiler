@@ -66,6 +66,12 @@
             </div>
         </main>
     </div>
+    
+<script>
+    if (window.location.protocol === "file:") {
+        window.location.replace("http://localhost:8081/");
+    }
+</script>
 
     <script src="app.js"></script>
 </body>
