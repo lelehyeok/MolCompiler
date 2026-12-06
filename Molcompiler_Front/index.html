@@ -22,7 +22,7 @@
                 
                 <!-- Panel del Editor de Código -->
                 <div class="editor-container">
-                    <div class="line-numbers">
+                    <div class="line-numbers" aria-hidden="true">
                         <span>1</span>
                     </div>
                     <textarea id="code-editor" spellcheck="false" placeholder="Escribe tu código aquí..."></textarea>
@@ -48,10 +48,9 @@
             <!-- Barra de Herramientas -->
             <div class="toolbar">
                 <div class="toolbar-left">
-                    <button id="btn-run" class="btn btn-play" title="Ejecutar Análisis">
-                        ▶
+                    <button id="btn-run" type="button" class="btn btn-play" title="Ejecutar análisis léxico">
+                        <span aria-hidden="true">▶</span> Output
                     </button>
-                    <span class="toolbar-label">Output</span>
                 </div>
                 <div class="toolbar-right">
                     <button id="btn-clear" class="btn">Limpiar</button>

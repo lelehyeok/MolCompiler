@@ -92,6 +92,10 @@ body {
 
 .line-numbers {
     width: 45px;
+    flex-shrink: 0;
+    overflow: hidden;
+    white-space: pre;
+    line-height: 1.6;
     background-color: var(--crema);
     border-right: 1px solid var(--borde);
     padding-top: 15px;
@@ -104,6 +108,8 @@ body {
 
 #code-editor {
     flex: 1;
+    min-width: 0;
+    white-space: pre;
     border: none;
     resize: none;
     padding: 15px;
@@ -164,11 +170,6 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.toolbar-label {
-    font-weight: 700;
-    color: var(--vino);
 }
 
 /* BOTONES */
