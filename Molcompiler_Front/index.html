@@ -48,14 +48,14 @@
             <!-- Barra de Herramientas -->
             <div class="toolbar">
                 <div class="toolbar-left">
-                    <button id="btn-run" type="button" class="btn btn-play" title="Ejecutar análisis léxico">
+                    <button id="btn-run" type="button" class="btn btn-play" title="Ejecutar análisis léxico y sintáctico">
                         <span aria-hidden="true">▶</span> Output
                     </button>
                 </div>
                 <div class="toolbar-right">
                     <button id="btn-clear" class="btn">Limpiar</button>
-                    <button id="btn-ast" class="btn btn-neutral">Árbol sintáctico</button>
-                    <button id="btn-deriv" class="btn btn-neutral">Derivación</button>
+                    <button id="btn-ast" class="btn btn-neutral" disabled>Árbol sintáctico</button>
+                    <button id="btn-deriv" class="btn btn-neutral" disabled>Derivación</button>
                 </div>
             </div>
 
@@ -73,7 +73,7 @@
                 <button type="submit" class="btn btn-neutral">Cerrar</button>
             </form>
         </header>
-        <p class="syntax-preview-example">Ejemplo de prueba <code id="syntax-preview-source"></code></p>
+        <p class="syntax-preview-example">Código analizado <code id="syntax-preview-source"></code></p>
         <div id="syntax-preview-content" class="syntax-preview-content"></div>
     </dialog>
     

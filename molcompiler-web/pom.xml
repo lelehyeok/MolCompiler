@@ -69,6 +69,8 @@
                     <include>src/lexer/Lexer.java</include>
                     <include>src/lexer/Token.java</include>
                     <include>src/lexer/TokenType.java</include>
+                    <include>src/parser/Nodos.java</include>
+                    <include>src/parser/Parser.java</include>
                     <include>src/semantic/TablaPeriodica.java</include>
                 </includes>
             </configuration>

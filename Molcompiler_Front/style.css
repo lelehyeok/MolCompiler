@@ -218,6 +218,11 @@ body {
     background-color: #c9e2d8;
 }
 
+.btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
 /* CONSOLA DE SALIDA */
 .bottom-panel {
     flex: 1; 
