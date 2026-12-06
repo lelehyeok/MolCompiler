@@ -65,6 +65,17 @@
             </div>
         </main>
     </div>
+
+    <dialog id="syntax-preview" class="syntax-preview" aria-labelledby="syntax-preview-title">
+        <header class="syntax-preview-header">
+            <h2 id="syntax-preview-title"></h2>
+            <form method="dialog">
+                <button type="submit" class="btn btn-neutral">Cerrar</button>
+            </form>
+        </header>
+        <p class="syntax-preview-example">Ejemplo de prueba <code id="syntax-preview-source"></code></p>
+        <div id="syntax-preview-content" class="syntax-preview-content"></div>
+    </dialog>
     
 <script>
     if (window.location.protocol === "file:") {

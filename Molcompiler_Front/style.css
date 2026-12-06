@@ -236,3 +236,160 @@ body {
     font-size: 14px;
     outline: none;
 }
+
+.syntax-preview {
+    width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--menta);
+    border-radius: 16px;
+    background: var(--crema);
+    color: var(--texto-oscuro);
+    box-shadow: 0 20px 60px rgba(28, 57, 52, 0.22);
+}
+
+.syntax-preview::backdrop {
+    background: rgba(28, 57, 52, 0.52);
+}
+
+.syntax-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--vino);
+}
+
+.syntax-preview-example {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.syntax-preview-example code {
+    white-space: pre-wrap;
+}
+
+.syntax-preview code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.syntax-preview-content {
+    padding: 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--blanco);
+}
+
+.syntax-preview-tree {
+    width: min(54rem, calc(100vw - 2rem));
+}
+
+.syntax-preview-tree .syntax-preview-content {
+    overflow: auto;
+    background-image: radial-gradient(var(--menta) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+.syntax-tree {
+    --rama: #7ca89b;
+    --tramo: 1.25rem;
+    width: max-content;
+    margin-inline: auto;
+    padding: 0.5rem;
+}
+
+.syntax-tree,
+.syntax-tree ul {
+    list-style: none;
+    text-align: center;
+}
+
+.syntax-tree ul {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--tramo);
+    position: relative;
+}
+
+.syntax-tree ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: var(--tramo);
+    border-left: 1px solid var(--rama);
+}
+
+.syntax-tree ul > li {
+    position: relative;
+    padding: var(--tramo) 0.5rem 0;
+}
+
+.syntax-tree ul > li::before,
+.syntax-tree ul > li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: var(--tramo);
+    border-top: 1px solid var(--rama);
+}
+
+.syntax-tree ul > li::before {
+    right: 50%;
+}
+
+.syntax-tree ul > li::after {
+    left: 50%;
+    border-left: 1px solid var(--rama);
+}
+
+.syntax-tree ul > li:first-child::before,
+.syntax-tree ul > li:last-child::after {
+    border-top: 0;
+}
+
+.syntax-node {
+    display: inline-block;
+    vertical-align: top;
+    min-width: 3rem;
+    max-width: 16rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #a8cfc1;
+    border-radius: 10px;
+    background: var(--menta);
+    color: #24554a;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(28, 57, 52, 0.12);
+}
+
+.syntax-tree > li > .syntax-node {
+    border-color: var(--verde-petroleo);
+    background: var(--verde-petroleo);
+    color: var(--blanco);
+}
+
+.syntax-node-leaf {
+    border-color: #e8cbd2;
+    background: #fff3f6;
+    color: var(--vino);
+}
+
+.syntax-steps {
+    padding-left: 1.75rem;
+}
+
+.syntax-steps li {
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    background: var(--menta);
+}
+
+.syntax-steps li + li {
+    margin-top: 0.5rem;
+}
