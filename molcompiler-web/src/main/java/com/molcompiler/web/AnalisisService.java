@@ -2,15 +2,22 @@ package com.molcompiler.web;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lexer.Lexer;
 import lexer.Token;
 import lexer.TokenType;
 import org.springframework.stereotype.Service;
 import parser.Nodos;
 import parser.Parser;
+import semantic.SemanticAnalyzer;
 
 @Service
 public class AnalisisService {
+
+    private static final Pattern PATRON_PRE = Pattern.compile("<pre[^>]*>(.*?)</pre>", Pattern.DOTALL);
+    private static final Pattern PATRON_BR = Pattern.compile("(?i)<br\\s*/?>");
+    private static final Pattern PATRON_ETIQUETA = Pattern.compile("<[^>]+>");
 
     public record TokenWeb(String tipo, String texto) {}
 
@@ -28,12 +35,18 @@ public class AnalisisService {
 
     public record DerivacionWeb(String titulo, List<String> pasos) {}
 
+    public record BloqueResultado(String tipo, String contenido) {}
+
+    public record ResultadoSemanticoWeb(String titulo, List<BloqueResultado> bloques) {}
+
     public record ResultadoLexico(List<TokenWeb> tokens, List<String> errores) {}
 
     public record ResultadoAnalisis(
             List<TokenWeb> tokens,
             List<String> erroresLexicos,
             List<String> erroresSintacticos,
+            List<String> erroresSemanticos,
+            List<ResultadoSemanticoWeb> resultadosSemanticos,
             NodoWeb arbol,
             List<DerivacionWeb> derivaciones) {}
 
@@ -53,7 +66,8 @@ public class AnalisisService {
 
     public ResultadoAnalisis analizarSintaxis(String texto) {
         if (texto == null || texto.isBlank()) {
-            return new ResultadoAnalisis(List.of(), List.of(), List.of(), null, List.of());
+            return new ResultadoAnalisis(
+                    List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of());
         }
 
         EntradaLexica entrada = tokenizarPorLineas(texto);
@@ -62,13 +76,15 @@ public class AnalisisService {
 
         List<String> erroresLexicos = entrada.errores();
         List<String> erroresSintacticos = List.copyOf(parser.getErroresSintacticos());
-        boolean hayErrores = !erroresLexicos.isEmpty() || !erroresSintacticos.isEmpty();
+        boolean hayErroresPrevios = !erroresLexicos.isEmpty() || !erroresSintacticos.isEmpty();
 
-        if (hayErrores) {
+        if (hayErroresPrevios) {
             return new ResultadoAnalisis(
                     entrada.tokensWeb(),
                     erroresLexicos,
                     erroresSintacticos,
+                    List.of(),
+                    List.of(),
                     null,
                     List.of());
         }
@@ -77,10 +93,20 @@ public class AnalisisService {
         NodoWeb arbol = (raiz != null && !raiz.hijos.isEmpty()) ? NodoWeb.desde(raiz) : null;
         List<DerivacionWeb> derivaciones = construirDerivaciones(parser.getDerivaciones());
 
+        SemanticAnalyzer semantico = new SemanticAnalyzer();
+        semantico.analizar(raiz);
+
+        List<String> erroresSemanticos = List.copyOf(semantico.getErroresSemanticos());
+        List<ResultadoSemanticoWeb> resultadosSemanticos = erroresSemanticos.isEmpty()
+                ? semantico.getResultados().stream().map(this::convertirResultadoSemantico).toList()
+                : List.of();
+
         return new ResultadoAnalisis(
                 entrada.tokensWeb(),
                 erroresLexicos,
                 erroresSintacticos,
+                erroresSemanticos,
+                resultadosSemanticos,
                 arbol,
                 derivaciones);
     }
@@ -140,5 +166,69 @@ public class AnalisisService {
         }
 
         return List.copyOf(resultado);
+    }
+
+    private ResultadoSemanticoWeb convertirResultadoSemantico(String crudo) {
+        if (crudo == null || crudo.isBlank()) {
+            return new ResultadoSemanticoWeb("Resultado", List.of());
+        }
+
+        String titulo = "Resultado semántico";
+        String cuerpo = crudo;
+        int separador = crudo.indexOf(':');
+        if (separador > 0 && !crudo.substring(0, separador).contains("<")) {
+            titulo = crudo.substring(0, separador).trim();
+            cuerpo = crudo.substring(separador + 1);
+        }
+
+        List<BloqueResultado> bloques = new ArrayList<>();
+        Matcher matcher = PATRON_PRE.matcher(cuerpo);
+        int cursor = 0;
+
+        while (matcher.find()) {
+            agregarBloquesTexto(cuerpo.substring(cursor, matcher.start()), bloques);
+            String matriz = limpiarMatriz(matcher.group(1));
+            if (!matriz.isEmpty()) {
+                bloques.add(new BloqueResultado("matriz", matriz));
+            }
+            cursor = matcher.end();
+        }
+        agregarBloquesTexto(cuerpo.substring(cursor), bloques);
+
+        return new ResultadoSemanticoWeb(titulo, List.copyOf(bloques));
+    }
+
+    private void agregarBloquesTexto(String fragmento, List<BloqueResultado> bloques) {
+        if (fragmento == null || fragmento.isBlank()) {
+            return;
+        }
+        String conSaltos = PATRON_BR.matcher(fragmento).replaceAll("\n");
+        String sinHtml = PATRON_ETIQUETA.matcher(conSaltos).replaceAll("");
+        for (String linea : sinHtml.split("\\R")) {
+            String limpia = linea.trim();
+            if (limpia.isEmpty()) {
+                continue;
+            }
+            if (limpia.startsWith("[PASO ")) {
+                bloques.add(new BloqueResultado("paso", limpia));
+            } else if (limpia.startsWith("Resultado final:")) {
+                bloques.add(new BloqueResultado("destacado", limpia));
+            } else {
+                bloques.add(new BloqueResultado("texto", limpia));
+            }
+        }
+    }
+
+    private String limpiarMatriz(String contenidoPre) {
+        String conSaltos = PATRON_BR.matcher(contenidoPre).replaceAll("\n");
+        String sinHtml = PATRON_ETIQUETA.matcher(conSaltos).replaceAll("");
+        List<String> filas = new ArrayList<>();
+        for (String fila : sinHtml.split("\\R")) {
+            String sinEspacioFinal = fila.stripTrailing();
+            if (!sinEspacioFinal.isBlank()) {
+                filas.add(sinEspacioFinal);
+            }
+        }
+        return String.join("\n", filas);
     }
 }

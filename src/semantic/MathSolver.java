@@ -64,14 +64,19 @@ public class MathSolver {public static String balancear(List<Map<String, Integer
         for(int r=0; r<filas; r++){
             if(columnas<= lead) break;
             int i = r;
-            while(matriz[i][lead] == 0){
+            boolean sinPivote = false;
+            while(Math.abs(matriz[i][lead]) < 1e-9){
                 i++;
                 if(filas==i){
                     i = r;
                     lead++;
-                    if(columnas == lead) return "Error matematico al balancear la ecuacion.";
+                    if(columnas == lead){
+                        sinPivote = true;
+                        break;
+                    }
                 }//if
             }//while
+            if(sinPivote) break;
             
             //Intercambiar filas
             double[] temp = matriz[i];

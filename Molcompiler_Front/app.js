@@ -62,6 +62,42 @@ function crearSeccionConsola(clase, titulo, lineas, cierre = "") {
     return seccion;
 }
 
+function crearTarjetaResultadoSemantico({ titulo, bloques }) {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "console-result-card";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "console-result-title";
+    encabezado.textContent = `▶ ${titulo}`;
+    tarjeta.append(encabezado);
+
+    for (const { tipo, contenido } of bloques) {
+        if (tipo === "matriz") {
+            const matriz = document.createElement("pre");
+            matriz.className = "console-matrix";
+            matriz.textContent = contenido;
+            tarjeta.append(matriz);
+        } else if (tipo === "paso") {
+            const paso = document.createElement("div");
+            paso.className = "console-step-title";
+            paso.textContent = contenido;
+            tarjeta.append(paso);
+        } else if (tipo === "destacado") {
+            const final = document.createElement("div");
+            final.className = "console-highlight";
+            final.textContent = contenido;
+            tarjeta.append(final);
+        } else {
+            const linea = document.createElement("div");
+            linea.className = "console-line";
+            linea.textContent = contenido;
+            tarjeta.append(linea);
+        }
+    }
+
+    return tarjeta;
+}
+
 function mostrarMensajeConsola(clase, titulo, lineas, cierre = "") {
     salida.replaceChildren(crearSeccionConsola(clase, titulo, lineas, cierre));
     salida.scrollTop = 0;
@@ -110,7 +146,14 @@ ejecutar.addEventListener("click", async () => {
         const resultado = await analizarCodigo(texto, solicitud.signal);
         if (solicitud.signal.aborted) return;
 
-        const { tokens, erroresLexicos, erroresSintacticos, derivaciones } = resultado;
+        const {
+            tokens,
+            erroresLexicos,
+            erroresSintacticos,
+            erroresSemanticos = [],
+            resultadosSemanticos = [],
+            derivaciones
+        } = resultado;
 
         for (const { tipo, texto: lexema } of tokens) {
             const fila = tabla.insertRow();
@@ -141,19 +184,30 @@ ejecutar.addEventListener("click", async () => {
 
         if (secciones.length) {
             salida.replaceChildren(...secciones);
+        } else if (erroresSemanticos.length) {
+            salida.replaceChildren(
+                crearSeccionConsola(
+                    "console-section-semantic",
+                    "--- ERRORES SEMÁNTICOS ENCONTRADOS ---",
+                    erroresSemanticos,
+                    "Análisis finalizado con errores en la lógica química."
+                )
+            );
         } else {
             const totalSentencias = derivaciones.length;
             const etiquetaSentencias = totalSentencias === 1 ? "instrucción" : "instrucciones";
-            salida.replaceChildren(
-                crearSeccionConsola(
-                    "console-section-success",
-                    "Análisis léxico y sintáctico completado con éxito.",
-                    [
-                        `Tokens encontrados: ${tokens.length}.`,
-                        `Sentencias analizadas: ${totalSentencias} ${etiquetaSentencias}.`
-                    ]
-                )
+            const seccionExito = crearSeccionConsola(
+                "console-section-success",
+                "Análisis completado con éxito.",
+                [
+                    "La estructura y la química son correctas.",
+                    `Tokens encontrados: ${tokens.length} · Sentencias analizadas: ${totalSentencias} ${etiquetaSentencias}.`
+                ]
             );
+            for (const item of resultadosSemanticos) {
+                seccionExito.append(crearTarjetaResultadoSemantico(item));
+            }
+            salida.replaceChildren(seccionExito);
         }
 
         salida.scrollTop = 0;

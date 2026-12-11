@@ -177,10 +177,19 @@ public class SemanticAnalyzer {
             int total = subindice * multiplicadorExterior;
             conteo.put(simbolo, conteo.getOrDefault(simbolo, 0) + total);
         }
-        //Grupo entre paréntesis ( P ) U Matematica pendiente
+        // Grupo entre paréntesis ( P ) U
         else if (primeraEtiqueta.equals("(")) {
-            // Aquí multiplicaremos todo el interior por el subíndice exterior.
-            // Es un nivel más de recursividad.
+            int subindice = 1;
+            if (nodoG.hijos.size() > 3) {
+                Nodos nodoU = nodoG.hijos.get(3);
+                if (!nodoU.hijos.isEmpty() && nodoU.hijos.get(0).etiqueta.startsWith("sub(")) {
+                    String subStr = nodoU.hijos.get(0).etiqueta;
+                    subindice = Integer.parseInt(subStr.substring(4, subStr.length() - 1));
+                }
+            }
+            if (nodoG.hijos.size() > 1) {
+                analizarP(nodoG.hijos.get(1), conteo, multiplicadorExterior * subindice);
+            }
         }
     }
 }

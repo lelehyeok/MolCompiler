@@ -71,6 +71,8 @@
                     <include>src/lexer/TokenType.java</include>
                     <include>src/parser/Nodos.java</include>
                     <include>src/parser/Parser.java</include>
+                    <include>src/semantic/MathSolver.java</include>
+                    <include>src/semantic/SemanticAnalyzer.java</include>
                     <include>src/semantic/TablaPeriodica.java</include>
                 </includes>
             </configuration>
