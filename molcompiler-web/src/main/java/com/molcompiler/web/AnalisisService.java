@@ -60,7 +60,7 @@ public class AnalisisService {
     }
 
     public ResultadoLexico analizarLexico(String texto) {
-        EntradaLexica entrada = tokenizarPorLineas(texto);
+        EntradaLexica entrada = tokenizar(texto);
         return new ResultadoLexico(entrada.tokensWeb(), entrada.errores());
     }
 
@@ -70,7 +70,7 @@ public class AnalisisService {
                     List.of(), List.of(), List.of(), List.of(), List.of(), null, List.of());
         }
 
-        EntradaLexica entrada = tokenizarPorLineas(texto);
+        EntradaLexica entrada = tokenizar(texto);
         Parser parser = new Parser(entrada.tokens());
         parser.parse();
 
@@ -111,32 +111,16 @@ public class AnalisisService {
                 derivaciones);
     }
 
-    private EntradaLexica tokenizarPorLineas(String texto) {
-        String entrada = texto == null ? "" : texto;
+    private EntradaLexica tokenizar(String texto) {
+        Lexer lexer = new Lexer(texto == null ? "" : texto);
         List<Token> tokens = new ArrayList<>();
-        List<String> errores = new ArrayList<>();
+        Token token;
+        do {
+            token = lexer.getNextToken();
+            tokens.add(token);
+        } while (token.getType() != TokenType.EOF);
 
-        String[] lineas = entrada.split("\\R", -1);
-        for (int numLinea = 1; numLinea <= lineas.length; numLinea++) {
-            String linea = lineas[numLinea - 1];
-            if (linea.isBlank()) {
-                continue;
-            }
-
-            Lexer lexer = new Lexer(linea);
-            Token token = lexer.getNextToken();
-            while (token.getType() != TokenType.EOF) {
-                tokens.add(token);
-                token = lexer.getNextToken();
-            }
-
-            for (String error : lexer.getErroresLexicos()) {
-                errores.add("Línea " + numLinea + " - " + error);
-            }
-        }
-
-        tokens.add(new Token(TokenType.EOF, ""));
-        return new EntradaLexica(List.copyOf(tokens), List.copyOf(errores));
+        return new EntradaLexica(List.copyOf(tokens), List.copyOf(lexer.getErroresLexicos()));
     }
 
     private List<DerivacionWeb> construirDerivaciones(List<List<String>> grupos) {

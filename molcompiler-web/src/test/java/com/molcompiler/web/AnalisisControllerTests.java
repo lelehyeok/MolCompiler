@@ -233,6 +233,57 @@ class AnalisisControllerTests {
     }
 
     @Test
+    void descartaComentariosDeUnaLineaYMultilineaSinAfectarAnalisis() throws Exception {
+        String codigo = """
+                // Reacción de síntesis de agua
+                /* Comentario en
+                   múltiples líneas */
+                reaction _agua = H2 + O2 -> H2O; // declaración
+                balance _agua; /* balanceo final */
+                """;
+
+        mockMvc.perform(post("/api/analisis")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(codigo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.erroresLexicos", empty()))
+                .andExpect(jsonPath("$.erroresSintacticos", empty()))
+                .andExpect(jsonPath("$.erroresSemanticos", empty()))
+                .andExpect(jsonPath("$.resultadosSemanticos", hasSize(1)))
+                .andExpect(jsonPath("$.resultadosSemanticos[0].bloques[*].contenido",
+                        hasItem("Resultado final: 2H2 + O2 -> 2H2O")));
+    }
+
+    @Test
+    void reportaLineaExactaDespuesDeComentarioMultilineaYDetectaComentarioSinCerrar() throws Exception {
+        String conErrorEnLinea4 = """
+                /* linea 1
+                   linea 2
+                   linea 3 */
+                mass Xx;
+                """;
+
+        mockMvc.perform(post("/api/analisis")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(conErrorEnLinea4))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.erroresLexicos", hasSize(1)))
+                .andExpect(jsonPath("$.erroresLexicos[0]", startsWith("Línea 4 - ")))
+                .andExpect(jsonPath("$.arbol", nullValue()));
+
+        String comentarioAbierto = "balance _ok;\n/* comentario sin cerrar";
+
+        mockMvc.perform(post("/api/analisis")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(comentarioAbierto))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.erroresLexicos", hasSize(1)))
+                .andExpect(jsonPath("$.erroresLexicos[0]", startsWith("Línea 2 - ")))
+                .andExpect(jsonPath("$.erroresLexicos[0]", containsString("sin cerrar")))
+                .andExpect(jsonPath("$.arbol", nullValue()));
+    }
+
+    @Test
     void manejaEntradaVaciaSinErrores() throws Exception {
         mockMvc.perform(post("/api/analisis")
                         .contentType(MediaType.TEXT_PLAIN)

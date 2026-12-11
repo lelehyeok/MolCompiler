@@ -421,42 +421,27 @@ public class Principal extends javax.swing.JFrame {
 
     
 private void ejecutarAnalisis() {
-        String input = txtCodigo.getText().trim();
+        String input = txtCodigo.getText();
 
         // Limpiar tabla y output
         DefaultTableModel modelo = (DefaultTableModel) tblLexemas.getModel();
         modelo.setRowCount(0);
         txtOutput.setText("");
         
-        if (input.isEmpty()) return;
+        if (input.trim().isEmpty()) return;
 
         // 1. Lexico
+        Lexer lexer = new Lexer(input);
         List<Token> listaDeTokens = new ArrayList<>();
-        List<String> erroresLexicosGlobales = new ArrayList<>(); // Aquí guardaremos los errores de todas las líneas
-        
-        String[] lineas = input.split("\n", -1); 
-        
-        for (int numLinea = 1; numLinea <= lineas.length; numLinea++) {
-            String linea = lineas[numLinea - 1];
-            if (linea.isBlank()) continue;
+        Token tok = lexer.getNextToken();
 
-            Lexer lexer = new Lexer(linea);
-            Token tok = lexer.getNextToken();
-
-            // Metemos los tokens validos a la lista y a la tabla al mismo tiempo
-            while (tok.getType() != TokenType.EOF) {
-                listaDeTokens.add(tok);
-                modelo.addRow(new Object[]{tok.getType().toString(), tok.getLexeme()});
-                tok = lexer.getNextToken();
-            }
-            
-            // El lexer revisa errores (los tokens inválidos terminan aquí, no en la tabla)
-            if (!lexer.getErroresLexicos().isEmpty()) {
-                for (String err : lexer.getErroresLexicos()) {
-                    erroresLexicosGlobales.add("Línea " + numLinea + " - " + err);
-                }
-            }
+        // Metemos los tokens validos a la lista y a la tabla al mismo tiempo
+        while (tok.getType() != TokenType.EOF) {
+            listaDeTokens.add(tok);
+            modelo.addRow(new Object[]{tok.getType().toString(), tok.getLexeme()});
+            tok = lexer.getNextToken();
         }
+        List<String> erroresLexicosGlobales = new ArrayList<>(lexer.getErroresLexicos());
 
         // 2. Tokens para el parser (siempre continuar, aunque haya errores léxicos)
         ArrayList<Token> tokensParaParser = new ArrayList<>();
