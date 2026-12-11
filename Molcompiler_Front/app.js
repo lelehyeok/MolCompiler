@@ -25,20 +25,64 @@ const vistaSintactica = document.getElementById("syntax-preview");
 const tituloVista = document.getElementById("syntax-preview-title");
 const contenidoVista = document.getElementById("syntax-preview-content");
 const codigoVista = document.getElementById("syntax-preview-source");
+
 let solicitudActual = null;
 let resultadoSintactico = null;
 
+function actualizarEstadoLimpiar() {
+    const hayContenido = editor.value.length > 0 || tabla.rows.length > 0 || salida.childNodes.length > 0;
+    limpiar.disabled = !hayContenido;
+}
+
+function crearSeccionConsola(clase, titulo, lineas, cierre = "") {
+    const seccion = document.createElement("div");
+    seccion.className = `console-section ${clase}`;
+
+    if (titulo) {
+        const encabezado = document.createElement("div");
+        encabezado.className = "console-heading";
+        encabezado.textContent = titulo;
+        seccion.append(encabezado);
+    }
+
+    for (const textoLinea of lineas) {
+        const linea = document.createElement("div");
+        linea.className = "console-line";
+        linea.textContent = textoLinea;
+        seccion.append(linea);
+    }
+
+    if (cierre) {
+        const pie = document.createElement("div");
+        pie.className = "console-footer";
+        pie.textContent = cierre;
+        seccion.append(pie);
+    }
+
+    return seccion;
+}
+
+function mostrarMensajeConsola(clase, titulo, lineas, cierre = "") {
+    salida.replaceChildren(crearSeccionConsola(clase, titulo, lineas, cierre));
+    salida.scrollTop = 0;
+    actualizarEstadoLimpiar();
+}
+
 function actualizarResultadoSintactico(resultado, texto = "") {
-    resultadoSintactico = resultado;
+    const hayErrores = Boolean(
+        resultado?.erroresLexicos?.length || resultado?.erroresSintacticos?.length
+    );
+    resultadoSintactico = hayErrores ? null : resultado;
     codigoVista.textContent = texto;
-    botonArbol.disabled = !resultado?.arbol;
-    botonDerivacion.disabled = !resultado?.derivacion.length;
+    botonArbol.disabled = !resultadoSintactico?.arbol;
+    botonDerivacion.disabled = !resultadoSintactico?.derivaciones?.length;
 }
 
 function actualizarNumerosDeLinea() {
     const total = editor.value.split("\n").length;
     numerosDeLinea.textContent = Array.from({ length: total }, (_, indice) => indice + 1).join("\n");
     numerosDeLinea.scrollTop = editor.scrollTop;
+    actualizarEstadoLimpiar();
 }
 
 editor.addEventListener("input", actualizarNumerosDeLinea);
@@ -52,7 +96,7 @@ ejecutar.addEventListener("click", async () => {
     actualizarResultadoSintactico(null);
     const texto = editor.value;
     if (!texto.trim()) {
-        salida.value = "Escribe código en el editor para analizarlo.";
+        mostrarMensajeConsola("console-section-info", "", ["Escribe código en el editor para analizarlo."]);
         editor.focus();
         return;
     }
@@ -60,12 +104,13 @@ ejecutar.addEventListener("click", async () => {
     const solicitud = new AbortController();
     solicitudActual = solicitud;
     ejecutar.disabled = true;
-    salida.value = "Analizando…";
+    mostrarMensajeConsola("console-section-info", "", ["Analizando…"]);
 
     try {
         const resultado = await analizarCodigo(texto, solicitud.signal);
         if (solicitud.signal.aborted) return;
-        const { tokens, erroresLexicos, erroresSintacticos } = resultado;
+
+        const { tokens, erroresLexicos, erroresSintacticos, derivaciones } = resultado;
 
         for (const { tipo, texto: lexema } of tokens) {
             const fila = tabla.insertRow();
@@ -73,16 +118,52 @@ ejecutar.addEventListener("click", async () => {
             fila.insertCell().textContent = lexema;
         }
 
-        const errores = [];
-        if (erroresLexicos.length) errores.push(`Errores léxicos\n${erroresLexicos.join("\n")}`);
-        if (erroresSintacticos.length) errores.push(`Errores sintácticos\n${erroresSintacticos.join("\n")}`);
-        salida.value = errores.length
-            ? errores.join("\n\n")
-            : `Análisis léxico y sintáctico completado. Tokens encontrados: ${tokens.length}.`;
+        const secciones = [];
+        if (erroresLexicos.length) {
+            secciones.push(
+                crearSeccionConsola(
+                    "console-section-lexical",
+                    "--- ERRORES LÉXICOS ENCONTRADOS ---",
+                    erroresLexicos
+                )
+            );
+        }
+        if (erroresSintacticos.length) {
+            secciones.push(
+                crearSeccionConsola(
+                    "console-section-syntax",
+                    "--- ERRORES SINTÁCTICOS ENCONTRADOS ---",
+                    erroresSintacticos,
+                    "Análisis sintáctico finalizado con errores."
+                )
+            );
+        }
+
+        if (secciones.length) {
+            salida.replaceChildren(...secciones);
+        } else {
+            const totalSentencias = derivaciones.length;
+            const etiquetaSentencias = totalSentencias === 1 ? "instrucción" : "instrucciones";
+            salida.replaceChildren(
+                crearSeccionConsola(
+                    "console-section-success",
+                    "Análisis léxico y sintáctico completado con éxito.",
+                    [
+                        `Tokens encontrados: ${tokens.length}.`,
+                        `Sentencias analizadas: ${totalSentencias} ${etiquetaSentencias}.`
+                    ]
+                )
+            );
+        }
+
+        salida.scrollTop = 0;
         actualizarResultadoSintactico(resultado, texto);
+        actualizarEstadoLimpiar();
     } catch (error) {
         if (!solicitud.signal.aborted) {
-            salida.value = `No se pudo ejecutar el análisis. ${error.message}`;
+            mostrarMensajeConsola("console-section-lexical", "Error de conexión", [
+                `No se pudo ejecutar el análisis. ${error.message}`
+            ]);
         }
     } finally {
         if (solicitudActual === solicitud) {
@@ -98,7 +179,7 @@ limpiar.addEventListener("click", () => {
     ejecutar.disabled = false;
     editor.value = "";
     tabla.replaceChildren();
-    salida.value = "";
+    salida.replaceChildren();
     actualizarResultadoSintactico(null);
     actualizarNumerosDeLinea();
     editor.focus();
@@ -120,6 +201,7 @@ function crearNodoSintactico({ etiqueta, hijos }) {
 }
 
 botonArbol.addEventListener("click", () => {
+    if (!resultadoSintactico?.arbol) return;
     const arbol = document.createElement("ul");
     arbol.className = "syntax-tree";
     arbol.append(crearNodoSintactico(resultadoSintactico.arbol));
@@ -127,20 +209,43 @@ botonArbol.addEventListener("click", () => {
     vistaSintactica.classList.add("syntax-preview-tree");
     contenidoVista.replaceChildren(arbol);
     vistaSintactica.showModal();
+    contenidoVista.scrollTop = 0;
+    contenidoVista.scrollLeft = 0;
 });
 
 botonDerivacion.addEventListener("click", () => {
-    const pasos = document.createElement("ol");
-    pasos.className = "syntax-steps";
-    for (const regla of resultadoSintactico.derivacion) {
-        const paso = document.createElement("li");
-        const produccion = document.createElement("code");
-        produccion.textContent = regla;
-        paso.append(produccion);
-        pasos.append(paso);
-    }
+    if (!resultadoSintactico?.derivaciones?.length) return;
+    const grupos = resultadoSintactico.derivaciones.map(({ titulo, pasos }) => {
+        const seccion = document.createElement("section");
+        seccion.className = "syntax-derivation-group";
+
+        const encabezado = document.createElement("h3");
+        encabezado.className = "syntax-derivation-title";
+        encabezado.textContent = titulo;
+        seccion.append(encabezado);
+
+        const lista = document.createElement("ol");
+        lista.className = "syntax-steps";
+        for (const regla of pasos) {
+            const paso = document.createElement("li");
+            const produccion = document.createElement("code");
+            produccion.textContent = regla;
+            paso.append(produccion);
+            lista.append(paso);
+        }
+        seccion.append(lista);
+        return seccion;
+    });
+
     tituloVista.textContent = "Derivación";
     vistaSintactica.classList.remove("syntax-preview-tree");
-    contenidoVista.replaceChildren(pasos);
+    contenidoVista.replaceChildren(...grupos);
     vistaSintactica.showModal();
+    contenidoVista.scrollTop = 0;
+});
+
+vistaSintactica.addEventListener("click", (evento) => {
+    if (evento.target === vistaSintactica) {
+        vistaSintactica.close();
+    }
 });

@@ -225,21 +225,66 @@ body {
 
 /* CONSOLA DE SALIDA */
 .bottom-panel {
-    flex: 1; 
+    flex: 1;
+    min-height: 0;
     display: flex;
 }
 
 #console-output {
     flex: 1;
+    min-height: 0;
     border: 1px solid var(--menta);
     border-radius: 12px;
-    resize: none;
     padding: 15px;
     background-color: var(--menta); /* Fondo menta pastel para diferenciarlo del editor */
     color: var(--vino);
     font-family: 'JetBrains Mono', monospace;
     font-size: 14px;
+    line-height: 1.55;
+    overflow-y: auto;
     outline: none;
+}
+
+#console-output:empty::before {
+    content: attr(data-placeholder);
+    color: rgba(115, 57, 77, 0.55);
+}
+
+.console-section + .console-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(66, 122, 113, 0.2);
+}
+
+.console-heading {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.console-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.console-footer {
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.console-section-lexical {
+    color: #b91c1c;
+}
+
+.console-section-syntax {
+    color: var(--vino);
+}
+
+.console-section-success {
+    color: #24554a;
+}
+
+.console-section-info {
+    color: var(--texto-oscuro);
 }
 
 .syntax-preview {
@@ -254,6 +299,12 @@ body {
     box-shadow: 0 20px 60px rgba(28, 57, 52, 0.22);
 }
 
+.syntax-preview[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .syntax-preview::backdrop {
     background: rgba(28, 57, 52, 0.52);
 }
@@ -263,18 +314,31 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    flex-shrink: 0;
     color: var(--vino);
 }
 
 .syntax-preview-example {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.75rem;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex-shrink: 0;
     margin: 0.75rem 0 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--verde-petroleo);
 }
 
 .syntax-preview-example code {
     white-space: pre-wrap;
+    max-height: 5.5rem;
+    overflow: auto;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--blanco);
+    color: var(--texto-oscuro);
+    font-weight: 400;
 }
 
 .syntax-preview code {
@@ -284,6 +348,9 @@ body {
 }
 
 .syntax-preview-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
     padding: 1rem;
     border: 1px solid var(--borde);
     border-radius: 12px;
@@ -291,7 +358,7 @@ body {
 }
 
 .syntax-preview-tree {
-    width: min(54rem, calc(100vw - 2rem));
+    width: min(64rem, calc(100vw - 2rem));
 }
 
 .syntax-preview-tree .syntax-preview-content {
@@ -382,6 +449,19 @@ body {
 .syntax-node-leaf {
     border-color: #e8cbd2;
     background: #fff3f6;
+    color: var(--vino);
+}
+
+.syntax-derivation-group + .syntax-derivation-group {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--borde);
+}
+
+.syntax-derivation-title {
+    margin-bottom: 0.65rem;
+    font-size: 0.95rem;
+    font-weight: 700;
     color: var(--vino);
 }
 

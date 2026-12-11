@@ -24,6 +24,14 @@ public class Parser {
         return arboles;
     }
 
+    public List<List<String>> getDerivaciones() {
+        List<List<String>> copia = new ArrayList<>();
+        for (List<String> d : todasDerivaciones) {
+            copia.add(new ArrayList<>(d));
+        }
+        return copia;
+    }
+
     public ArrayList<String> getDerivacion() {
         ArrayList<String> todas = new ArrayList<>();
         for (List<String> d : todasDerivaciones) {
@@ -104,8 +112,8 @@ public class Parser {
             try {
                 derivacion = new ArrayList<>();
                 numDerivaciones ++;
-                todasDerivaciones.add(derivacion);
                 Nodos nodoS = analizarS();
+                todasDerivaciones.add(derivacion);
                 arboles.add(nodoS);
                 raiz.agregarHijo(nodoS);
             } catch (ParseException e) {
@@ -189,7 +197,7 @@ public class Parser {
             nodo.agregarHijo(new Nodos("compare"));  
         
         } else {
-            erroresSintacticos.add("Error de sintaxis: Se esperaba un comando de declaración ('reaction', 'balance' o 'compare').");
+            erroresSintacticos.add("Error de sintaxis: Se esperaba un comando de declaración ('reaction' o 'compare').");
             throw new ParseException();
         }
         return nodo;
@@ -219,7 +227,7 @@ public class Parser {
             
             
         }else {
-            erroresSintacticos.add("Error de sintaxis: Se esperaba un comando de consulta ('mass' o 'validate').");
+            erroresSintacticos.add("Error de sintaxis: Se esperaba un comando de consulta ('mass', 'validate' o 'balance').");
             throw new ParseException();
         }
         return nodo;

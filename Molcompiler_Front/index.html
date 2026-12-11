@@ -53,15 +53,15 @@
                     </button>
                 </div>
                 <div class="toolbar-right">
-                    <button id="btn-clear" class="btn">Limpiar</button>
-                    <button id="btn-ast" class="btn btn-neutral" disabled>Árbol sintáctico</button>
-                    <button id="btn-deriv" class="btn btn-neutral" disabled>Derivación</button>
+                    <button id="btn-clear" type="button" class="btn" disabled>Limpiar</button>
+                    <button id="btn-ast" type="button" class="btn btn-neutral" disabled>Árbol sintáctico</button>
+                    <button id="btn-deriv" type="button" class="btn btn-neutral" disabled>Derivación</button>
                 </div>
             </div>
 
             <!-- Parte Inferior: Consola de Salida -->
             <div class="bottom-panel">
-                <textarea id="console-output" readonly placeholder="Salida del compilador (errores, resultados)..."></textarea>
+                <div id="console-output" class="console-output" role="log" aria-live="polite" tabindex="0" data-placeholder="Salida del compilador (errores, resultados)..."></div>
             </div>
         </main>
     </div>
